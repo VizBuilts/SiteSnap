@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="description" content="Floor Plan Viewer and Editor">
+  <meta name="author" content="Jared De Santis - Napco">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Site Snap">
+  <link rel="apple-touch-icon" href="Images/icon-192.png">
+  <title>Napco Site Snap</title>
+  <link rel="icon" href="Images/SiteSnap.ico" type="image/x-icon">
+  <link rel="stylesheet" href="CSS/styles.css" />
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+  <!-- Register Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(reg => {
+            console.log("✅ Service Worker registered:", reg.scope);
+          })
+          .catch(err => {
+            console.error("❌ Service Worker registration failed:", err);
+          });
+      });
+    }
+  </script>
+  <script src="JS/jspdf.umd.js"></script>
+  <script src="JS/html2canvas.min.js"></script>
+  <script>
+    if (window.jspdf?.jsPDF) {
+      window.jsPDF = window.jspdf.jsPDF;
+    } else {
+      console.warn("⚠️ jsPDF not available yet.");
+    }
+  </script>
+</head>
+<body>
+
+    <img id="startup-bg" src="Images/SiteSnap_BackgroundImage.png" alt="Startup Background"/>
+
+    <div id="toolbar">
+      <label for="floorplan-input">Add Floor Plan</label>
+      <input type="file" id="floorplan-input" accept="image/*" />
+
+      <label for="image-input" class="button-disabled">Add Image</label>
+      <input type="file" id="image-input" accept="image/*" class="object-button" />
+
+      <label for="panorama-input" class="button-disabled">Add Panorama</label>
+      <input type="file" id="panorama-input" accept="image/*" class="object-button" />
+
+      <button id="delete-button" class="button-disabled">Delete Object</button>
+
+      <button id="hamburger-menu" class="hamburger-menu">☰</button>
+    </div>
+
+    <div id="workspace">
+      <canvas id="c"></canvas>
+    </div>
+
+    <div id="dropdown" class="dropdown">
+      <label id="new-project-btn" class="dropdown-label">New Project</label>
+
+      <div>
+        <input type="checkbox" id="adapt-resolution-checkbox">
+        <label for="adapt-resolution-checkbox">Adapt Resolution</label>
+        <span id="adapt-resolution-status"></span>
+      </div>
+
+      <label for="load-project-input" class="dropdown-label">Import Project</label>
+      <input type="file" id="load-project-input" accept=".zip" class="hidden-input" />
+
+      <label for="export-project" class="dropdown-label">Export Project</label>
+      <input type="button" id="export-project" class="hidden-input"/>
+
+      <label for="generate-report" class="dropdown-label">Generate Report</label>
+      <input type="button" id="generate-report" class="hidden-input" />
+
+      <div id="global-scale-container">
+        <div id="scale-buttons">
+          <button id="scale-minus">-</button>
+          <span id="scale-value">1.0</span>
+          <button id="scale-plus">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="zoom-controls">
+      <button id="zoom-in" class="button-disabled">+</button>
+      <button id="zoom-out" class="button-disabled">−</button>
+    </div>
+
+    <div id="pan-controls">
+      <button id="pan-up" class="button-disabled">↑</button>
+      <button id="pan-down" class="button-disabled">↓</button>
+      <button id="pan-left" class="button-disabled">←</button>
+      <button id="pan-right" class="button-disabled">→</button>
+    </div>
+
+    <div id="modal" class="hidden">
+      <div id="modal-content">
+        <span id="close-modal">X</span>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+  
+
+  <script src="JS/three.min.js"></script>
+  <script src="JS/fabric.min.js"></script>
+  <script src="JS/jszip.min.js"></script>
+  <script src="JS/OrbitControls.js"></script>
+  <script>
+    // Check if THREE.js is loaded successfully
+    if (typeof THREE !== 'undefined') {
+      console.log('THREE.js loaded successfully');
+    } else {
+      console.error('THREE.js is not loaded');
+    }
+  </script>
+  <script src="JS/SiteSnap.js"></script>
+</body>
+</html>

@@ -1,0 +1,639 @@
+html, body {
+    margin: 0;
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    box-sizing: border-box;
+  }
+
+  /* Toolbar container. */
+  #toolbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    display: flex;
+    flex-wrap: nowrap;         /* ✅ Prevent wrapping */
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    background-color: #f4f4f4;
+    z-index: 999;
+    box-sizing: border-box;
+    overflow-x: auto;          /* ✅ Allow scrolling if too wide */
+  }
+
+  /* Toolbar labels / buttons. */
+  #toolbar label {
+    display: inline-block;
+    margin: 0 10px;
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s, transform 0.2s;
+    z-index: 1000;
+  }
+  
+  /* Hover effect for toolbar labels. */
+  #toolbar label:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+  }
+  
+  /* Hide file inputs in the toolbar. */
+  #toolbar input {
+    display: none;
+  }
+  
+  /* Hamburger menu button. */
+  #hamburger-menu {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    padding: 10px;
+    z-index: 1000;
+  }
+  
+  /* Dropdown container. */
+  #dropdown {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 10px;
+    background-color: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    padding: 10px;
+    width: 200px;  /* a bit wider to accommodate the slider */
+  }
+  
+  /* Dropdown labels / buttons. */
+  #dropdown label {
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    display: block;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+  
+  /* Hover effect for dropdown labels. */
+  #dropdown label:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+  }
+  
+  /* Hide inputs inside the dropdown. */
+  #dropdown input {
+    display: none;
+  }
+  
+  /* ----------------------------------------- */
+  /* Workspace + Canvas Container              */
+  /* ----------------------------------------- */
+  #workspace {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+    pointer-events: auto;
+    touch-action: none; /* Let Fabric handle it */
+  }
+
+  #canvas-wrapper {
+    position: relative;
+    display: inline-block;
+    transform-origin: top left;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .canvas-container {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    pointer-events: auto;
+    touch-action: none; /* absolutely required for Fabric.js gesture handling */
+    z-index: 9999;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  canvas, canvas.annotation-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    outline: none;
+    touch-action: none; /* ✅ Fabric.js can now see pointer/touch events */
+    pointer-events: auto;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    z-index: 9999;
+  }
+  
+  /* ----------------------------------------- */
+  /* Modal + Content                           */
+  /* ----------------------------------------- */
+  #modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgb(255, 255, 255);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;   /* ⬅ Align to top */
+    overflow-y: auto;          /* ⬅ Allow scrolling */
+    z-index: 2000;
+    padding-top: 30px;         /* Optional: add breathing room */
+    scroll-padding-top: 60px; /* ensures top stays visible during scroll */
+  }
+  
+  #modal.hidden {
+    display: none;
+  }
+  
+  #modal-content {
+    position: relative;
+    background: white;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2010;
+  }
+  
+  #modal-body {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow-y: auto;   /* ⬅️ Enables vertical scrolling */
+    background: rgb(255, 255, 255);
+    border: 1px solid white; 
+    max-height: calc(100vh - 100px); /* Adjust for spacing from top */
+    padding-bottom: 30px; /* Prevent clipping of last annotation */
+    box-sizing: border-box;
+    z-index: 2020;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    flex-grow: 1;
+  }
+
+  #modal-body > div {
+    width: 100%;
+  }
+
+  #modal-body img,
+  #modal-body canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh; /* leave room for sliders or controls */
+    height: auto;
+  }
+  
+  #close-modal {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2030;
+  
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s;
+  }
+  
+  #close-modal:hover {
+    background-color: #0056b3;
+    transform: scale(1.05);
+  }
+  
+  /* ----------------------------------------- */
+  /* Zoom + Pan Controls                       */
+  /* ----------------------------------------- */
+  #zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+    justify-content: left;
+    align-items: center;
+  }
+  
+  #pan-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+    justify-content: right;
+    align-items: center;
+  }
+  
+  #zoom-controls button,
+  #pan-controls button {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    margin: 5px;
+    touch-action: none;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: background-color 0.3s;
+  }
+  
+  #zoom-controls button:hover,
+  #pan-controls button:hover {
+    background-color: #0056b3;
+  }
+  
+  /* ----------------------------------------- */
+  /* Disabled / Inactive Buttons               */
+  /* ----------------------------------------- */
+  .button-disabled {
+    background-color: #d3e3f7;
+    color: #a0a0a0;
+    pointer-events: none;
+    opacity: 0.6;
+    padding: 10px 15px;
+    border: 1px solid #a0a0a0;
+    border-radius: 5px;
+    cursor: not-allowed;
+    text-align: center;
+    display: inline-block;
+    margin: 5px;
+  }
+  
+  /* Active object-button styling. */
+  .object-button {
+    background-color: #007bff;
+    color: white;
+    pointer-events: auto;
+    opacity: 1;
+    border: 1px solid #0056b3;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  
+  .object-button:hover {
+    background-color: #0056b3;
+  }
+  
+  /* ----------------------------------------- */
+  /* Delete Button style (reuse .object-button) */
+  /* ----------------------------------------- */
+  /* (Optional) override #delete-button specifically if needed. */
+  #delete-button,
+  #view-object-button {
+    margin-left: 10px;
+    background-color: #007bff;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    border: none;
+    padding: 10px 15px;
+    font-size: 16px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+  
+  /* Responsive adjustments for smaller screens. */
+  @media (max-width: 800px) {
+    #zoom-controls button,
+    #pan-controls button {
+      width: 40px;
+      height: 40px;
+      font-size: 10px;
+      margin: 2px;
+    }
+  
+    #toolbar label {
+      padding: 6px 10px;
+      font-size: 12px;
+      margin: 0 5px;
+    }
+  
+    #hamburger-menu {
+      padding: 5px;
+      font-size: 14px;
+    }
+  }
+
+  /* The global scale container. */
+  #global-scale-container {
+    margin-top: 10px;
+    padding: 5px;
+    background-color: #f9f9f9;
+    border: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  #scale-buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  #scale-minus,
+  #scale-plus {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  
+  #scale-value {
+    font-size: 16px;
+    min-width: 30px; /* to ensure it doesn't jump around */
+    text-align: center;
+  }  
+
+  #save-object-scale {
+    margin-left: 10px;
+    background-color: #007bff;
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    border: none;
+    padding: 10px 15px;
+    font-size: 16px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+.slider-container {
+  width: 80%;
+  max-width: 800px;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.slider-wrapper {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slider-label {
+  font-weight: bold;
+  margin-bottom: 5px;
+  text-align: center;
+}
+
+.slider-input {
+  width: 100%;
+}
+
+#annotation-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#annotation-controls > #annotation-toolbar {
+  justify-content: center;
+  width: 100%;
+}
+
+#annotation-toolbar {
+  display: flex;
+  justify-content: space-between; /* Spread buttons side-by-side */
+  flex-wrap: nowrap;
+  gap: 8px;
+  z-index: 2040;
+  width: 100%;
+  max-width: 100%;
+}
+
+#annotation-toolbar button {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  pointer-events: auto;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+#annotation-toolbar button:hover {
+  background-color: #b52a37;
+}
+
+.annotation-overlay {
+  display: block;
+  margin: 0 auto;
+  border: 1px solid #ccc;
+  max-width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+.annotatable-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.annotatable-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  margin: 0 auto;
+  position: relative;
+  width: fit-content;
+  aspect-ratio: auto; /* fallback if not set inline */
+}
+
+#annotation-list {
+  word-wrap: break-word;
+  max-width: 100%;
+  min-height: 300px;
+  max-height: 800px;
+  width: 100%;
+  padding-bottom: 10px;
+  margin: 10px auto;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+#annotation-list-toggle {
+  display: block;
+  width: 100% !important;
+  max-width: unset !important;
+  margin-top: 10px;
+  text-align: center;
+  padding: 12px 16px;
+  font-weight: bold;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  cursor: pointer;
+}
+
+#startup-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: contain; 
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  pointer-events: none;
+  background-color: black;
+}
+
+#c {
+  position: relative; /* 🔒 Anchor it inside #workspace */
+  z-index: 9999;  /* or any value higher than your UI elements */
+  pointer-events: auto;
+  touch-action: none;
+}
+
+#version-label {
+  font-size: 14px;
+  font-weight: bold;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #ccc;
+  text-align: center;
+}
+
+#version-label a {
+  text-decoration: none;
+  color: #007bff;
+  transition: color 0.3s;
+}
+
+#version-label a:hover {
+  color: #0056b3;
+}
+
+/* Make install label match other dropdown items */
+#install-btn.dropdown-label {
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+  text-align: center;
+  font-weight: bold;
+  padding: 10px;
+  margin-bottom: 5px;
+  border-radius: 5px;
+  background-color: #28a745;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  transition: background-color 0.3s ease;
+}
+
+#install-btn.dropdown-label:hover {
+  background-color: #218838;
+}
+
+label.button-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+#adapt-resolution-checkbox {
+  appearance: auto;
+  margin-right: 6px;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.adapt-resolution-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 14px;
+  user-select: none;
+}
+
+#adap-resolution-checkbox:checked {
+  accent-color: #007bff; /* optional: styled blue check */
+}
+
+/* .annotation-rect {
+  box-sizing: border-box;
+  position: absolute;
+  pointer-events: none;
+  z-index: 10;
+} */
